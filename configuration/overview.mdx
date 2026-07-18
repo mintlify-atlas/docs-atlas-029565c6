@@ -1,7 +1,7 @@
 ---
-title: "Configuring the fal PHP Provider"
+title: "Configuration Overview for the fal PHP AI SDK Provider"
 sidebarTitle: "Overview"
-description: "Configure aisdk/fal using environment variables or the Fal::create() array. Control the base URL, headers, and poll timeouts."
+description: "Configure aisdk/fal using environment variables or the Fal::create() array. Control the base URL, custom headers, and poll timeouts."
 ---
 
 Configuration for `aisdk/fal` is handled entirely through `FalOptions`, a read-only value object that holds every runtime setting for the provider. You never construct `FalOptions` directly — it is built for you either **automatically from environment variables** when you call `Fal::default()` or `Fal::model()`, or **explicitly** by passing an associative array to `Fal::create(array $config)`. Both paths call `FalOptions::fromArray()` internally, so the resolution rules are identical regardless of which approach you choose.

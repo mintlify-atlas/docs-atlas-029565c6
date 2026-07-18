@@ -1,7 +1,7 @@
 ---
-title: "Async Video Generation with fal.ai Queue"
+title: "Async Video Generation with fal.ai — FalVideoModel Guide"
 sidebarTitle: "Video"
-description: "Use FalVideoModel to submit and poll video generation jobs via queue.fal.run. Configure poll interval and timeout in FalOptions."
+description: "Submit and poll async video jobs with FalVideoModel via queue.fal.run. Covers VideoJob statuses, request parameters, and poll options."
 ---
 
 Video generation with fal.ai is asynchronous. `FalVideoModel` submits a job to `https://queue.fal.run/{modelId}` and then polls `response_url` at a configurable interval until the video is ready or the timeout is exceeded. The SDK manages the entire polling loop inside `run()`, so your code only receives a `VideoJob` once the job has either succeeded or failed.

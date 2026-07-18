@@ -1,7 +1,7 @@
 ---
-title: "Text-to-Speech with fal.ai Models"
+title: "Text-to-Speech with fal.ai — FalSpeechModel Guide"
 sidebarTitle: "Speech"
-description: "Use FalSpeechModel to synthesize speech from text via fal.run. The provider downloads the audio bytes automatically and returns them in a SpeechResponse."
+description: "Convert text to speech with FalSpeechModel via fal.run. Posts to the synthesis API and automatically fetches raw audio into a SpeechResponse."
 ---
 
 `FalSpeechModel` makes two HTTP calls on your behalf: first, a POST to `{baseUrl}/{modelId}` (defaulting to `https://fal.run/{modelId}`) to request speech synthesis and receive an audio URL from fal.ai; then, a GET to that URL to download the raw audio bytes. Both steps are handled automatically inside `run()` — your code receives a fully populated `SpeechResponse` with the audio data already fetched and ready to use.

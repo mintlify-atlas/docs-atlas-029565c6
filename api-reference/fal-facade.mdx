@@ -1,7 +1,7 @@
 ---
-title: "Fal Facade: Static Entry Point for fal.ai Models"
+title: "Fal Class: Static Facade for the fal.ai PHP Provider"
 sidebarTitle: "Fal"
-description: "The Fal class is the primary static facade for the fal PHP provider. Use Fal::create(), Fal::default(), Fal::model(), and Fal::reset() to manage the provider lifecycle."
+description: "The Fal facade manages a singleton FalProvider. Use Fal::create(), Fal::default(), Fal::model(), and Fal::reset() to control the provider lifecycle."
 ---
 
 `Fal` (class `AiSdk\Fal`) is the top-level static entry point. It manages a singleton `FalProvider` instance so you do not need to construct providers manually across your application.
@@ -21,7 +21,7 @@ public static function create(array $config = []): FalProvider
 
   <Expandable title="config keys">
     <ParamField body="apiKey" type="string">
-      Your fal.ai API key. Falls back to the `FAL_API_KEY` then `FAL_KEY` environment variables if omitted.
+      Your fal.ai API key. Falls back to the `FAL_API_KEY` environment variable if omitted.
     </ParamField>
 
     <ParamField body="baseUrl" type="string" default="https://fal.run">
@@ -100,7 +100,7 @@ $model = Fal::model('fal-ai/flux/schnell');
 ```
 
 <Note>
-  `Fal::model()` is a shorthand for calling `Fal::default()->model()`. If you need explicit typing, call the typed model methods directly on the provider: `image()`, `speech()`, `transcription()`, and `video()`. See [FalProvider](/api-reference/fal-provider) for the full interface.
+  `Fal::model()` is a shorthand for `Fal::default()->model()`. The correct way to use a model is by passing the result to a generation call such as `Generate::image()->model(Fal::model('fal-ai/flux/schnell'))`. See [FalProvider](/api-reference/fal-provider) for details on the provider internals.
 </Note>
 
 ---

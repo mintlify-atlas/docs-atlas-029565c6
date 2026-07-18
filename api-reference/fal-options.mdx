@@ -1,5 +1,5 @@
 ---
-title: "FalOptions: Configuration Object Reference"
+title: "FalOptions: Full Configuration Parameter Reference"
 sidebarTitle: "FalOptions"
 description: "FalOptions holds all runtime configuration for aisdk/fal: API key, base URL, custom headers, and poll timeouts. Created via FalOptions::fromArray()."
 ---
@@ -27,11 +27,12 @@ public function __construct(
     public readonly int    $transcriptionPollTimeoutMs = 60_000,
     public readonly int    $videoPollIntervalMs = 2000,
     public readonly int    $videoPollTimeoutMs = 300_000,
+    public readonly ?Sdk   $sdk = null,
 )
 ```
 
 <ParamField body="apiKey" type="string" required>
-  Your fal.ai API key. When using `FalOptions::fromArray()`, this is resolved from `$config['apiKey']` first, then the `FAL_API_KEY` environment variable, then the `FAL_KEY` environment variable.
+  Your fal.ai API key. When using `FalOptions::fromArray()`, this is resolved from `$config['apiKey']` first, then the `FAL_API_KEY` environment variable.
 </ParamField>
 
 <ParamField body="baseUrl" type="string" default="https://fal.run">
@@ -54,6 +55,10 @@ public function __construct(
   Total millisecond timeout for a complete video generation job (defaults to 5 minutes). If this limit is exceeded, polling stops and an error is raised.
 </ParamField>
 
+<ParamField body="sdk" type="Sdk|null" default="null">
+  An optional `AiSdk\Support\Sdk` instance used for internal SDK metadata. Typically omitted; set automatically when the SDK wires up the provider.
+</ParamField>
+
 ---
 
 ## Methods
@@ -67,7 +72,7 @@ public static function fromArray(array $config = []): self
 ```
 
 <ParamField body="config" type="array<string, mixed>" default="[]">
-  Associative array of configuration values. All keys are optional when environment variables provide the required values. Accepts the same keys as the constructor: `apiKey`, `baseUrl`, `headers`, `transcriptionPollTimeoutMs`, `videoPollIntervalMs`, `videoPollTimeoutMs`.
+  Associative array of configuration values. All keys are optional when environment variables provide the required values. Accepts the same keys as the constructor: `apiKey`, `baseUrl`, `headers`, `transcriptionPollTimeoutMs`, `videoPollIntervalMs`, `videoPollTimeoutMs`, `sdk`.
 </ParamField>
 
 <ResponseField name="return" type="FalOptions">
@@ -83,7 +88,7 @@ This is the preferred way to create a `FalOptions` instance and is called automa
 Returns the merged authorization header array used internally by all model classes when making HTTP requests.
 
 ```php
-public function authHeaders(): array<string, string>
+public function authHeaders(): array
 ```
 
 <ResponseField name="return" type="array<string, string>">

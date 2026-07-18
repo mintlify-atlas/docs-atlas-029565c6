@@ -1,7 +1,7 @@
 ---
-title: "Audio Transcription with fal.ai Models"
+title: "Audio Transcription with fal.ai — FalTranscriptionModel"
 sidebarTitle: "Transcription"
-description: "Use FalTranscriptionModel to transcribe audio files to text via fal.run. Supports both remote audio URLs and inline data URIs."
+description: "Transcribe audio to text synchronously using FalTranscriptionModel. Accepts remote URLs and data URIs; returns a TranscriptionResponse."
 ---
 
 `FalTranscriptionModel` sends audio to `{baseUrl}/{modelId}` (defaulting to `https://fal.run/{modelId}`) as either a remote URL or a base64-encoded data URI, and returns a `TranscriptionResponse` containing the transcript text. The provider inspects the audio source automatically — if the source is a URL it is forwarded directly; if it is inline data it is encoded as a data URI — so both input types use the same `audio_url` field in the request body.
@@ -67,5 +67,5 @@ echo $result->transcript->text;
 ```
 
 <Note>
-The `transcriptionPollTimeoutMs` option in `FalOptions` controls how long the provider will wait for a transcription result before timing out. The default is `60,000` ms (60 seconds). See [Configuration Options](/configuration/options) to learn how to adjust this value.
+Transcription is **synchronous** — `FalTranscriptionModel` performs a single POST request and returns the result immediately with no polling loop. The `transcriptionPollTimeoutMs` property exists in `FalOptions` but is not used by the current `FalTranscriptionModel` implementation. See [Configuration Options](/configuration/options) for the full list of available options.
 </Note>

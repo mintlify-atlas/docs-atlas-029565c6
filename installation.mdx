@@ -1,7 +1,7 @@
 ---
-title: "Install aisdk/fal via Composer"
+title: "Install aisdk/fal: Composer Setup and Requirements"
 sidebarTitle: "Installation"
-description: "Add the aisdk/fal package to your PHP project with Composer. Requires PHP 8.3 or higher and aisdk/core ^0.8.0."
+description: "Add the aisdk/fal package to your PHP project with Composer. Requires PHP 8.3 or higher and aisdk/core ^0.8.0 as an automatically installed dependency."
 ---
 
 Before installing, make sure your environment meets the following prerequisites: **PHP 8.3 or higher**, **Composer** (any recent version), and a **fal.ai API key** obtained from your [fal.ai dashboard](https://fal.ai). No other runtime dependencies need to be configured manually.
@@ -25,10 +25,12 @@ Before installing, make sure your environment meets the following prerequisites:
     Export your API key before running your application. The provider reads `FAL_API_KEY` automatically:
 
     ```bash
-    FAL_API_KEY=your_key
+    export FAL_API_KEY=your_key
     ```
 
     You can also set this in a `.env` file and load it with your preferred environment-loading library, or pass it directly as `apiKey` when calling `Fal::create()`.
+
+    The provider also recognises `FAL_KEY` as a fallback key name (matching the upstream JavaScript SDK convention), and `FAL_BASE_URL` to override the default `https://fal.run` base URL.
   </Step>
 </Steps>
 

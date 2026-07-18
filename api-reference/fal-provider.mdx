@@ -36,90 +36,55 @@ public function name(): string
 
 ---
 
-### `imageModel()`
+### Model dispatch methods
 
-Returns a `FalImageModel` instance for the given model ID.
+`FalProvider` exposes four `protected` model factory methods that are invoked automatically by the `BaseProvider` dispatch mechanism when you call `Fal::model()` or pass a model ID to a generation helper such as `Generate::image()->model(...)`. You do **not** call these methods directly.
 
-```php
-protected function imageModel(string $modelId): FalImageModel
-```
+| Method | Visibility | Return type | Triggered by |
+|---|---|---|---|
+| `imageModel(string $modelId)` | `protected` | `ImageModelInterface` | `Generate::image()` context |
+| `speechModel(string $modelId)` | `protected` | `SpeechModelInterface` | `Generate::speech()` context |
+| `transcriptionModel(string $modelId)` | `protected` | `TranscriptionModelInterface` | `Generate::transcription()` context |
+| `videoModel(string $modelId)` | `protected` | `VideoModelInterface` | `Generate::video()` context |
 
-<ParamField body="modelId" type="string" required>
-  The fal.ai route segment for the image model, e.g. `fal-ai/flux/schnell`.
-</ParamField>
-
-<ResponseField name="return" type="FalImageModel">
-  A model instance implementing `ImageModelInterface`.
-</ResponseField>
-
----
-
-### `speechModel()`
-
-Returns a `FalSpeechModel` instance for the given model ID.
+The correct public usage pattern is through `Fal::model()` or the generation helpers:
 
 ```php
-protected function speechModel(string $modelId): FalSpeechModel
+use AiSdk\Fal;
+use AiSdk\Generate;
+
+// Image generation — BaseProvider internally calls imageModel()
+$result = Generate::image()
+    ->model(Fal::model('fal-ai/flux/schnell'))
+    ->prompt('A minimal desk lamp.')
+    ->run();
+
+// Speech generation — BaseProvider internally calls speechModel()
+Generate::speech()
+    ->model(Fal::model('fal-ai/minimax/speech-02-hd'))
+    ->input('Hello world')
+    ->run();
 ```
-
-<ParamField body="modelId" type="string" required>
-  The fal.ai route segment for the speech model, e.g. `fal-ai/minimax/speech-02-hd`.
-</ParamField>
-
-<ResponseField name="return" type="FalSpeechModel">
-  A model instance implementing `SpeechModelInterface`.
-</ResponseField>
-
----
-
-### `transcriptionModel()`
-
-Returns a `FalTranscriptionModel` instance for the given model ID.
-
-```php
-protected function transcriptionModel(string $modelId): FalTranscriptionModel
-```
-
-<ParamField body="modelId" type="string" required>
-  The fal.ai route segment for the transcription model.
-</ParamField>
-
-<ResponseField name="return" type="FalTranscriptionModel">
-  A model instance implementing `TranscriptionModelInterface`.
-</ResponseField>
-
----
-
-### `videoModel()`
-
-Returns a `FalVideoModel` instance for the given model ID.
-
-```php
-protected function videoModel(string $modelId): FalVideoModel
-```
-
-<ParamField body="modelId" type="string" required>
-  The fal.ai route segment for the video model.
-</ParamField>
-
-<ResponseField name="return" type="FalVideoModel">
-  A model instance implementing `VideoModelInterface`.
-</ResponseField>
 
 ---
 
 ## Example
 
 ```php
+use AiSdk\Fal;
+use AiSdk\Generate;
+
 $provider = Fal::create(['apiKey' => getenv('FAL_API_KEY')]);
 
-// Explicit model type access
-$imageModel = $provider->imageModel('fal-ai/flux/schnell');
-$speechModel = $provider->speechModel('fal-ai/minimax/speech-02-hd');
+// Use Fal::model() to obtain a model — provider dispatch is automatic
+$result = Generate::image()
+    ->model(Fal::model('fal-ai/flux/schnell'))
+    ->prompt('A neon-lit Tokyo alleyway at night.')
+    ->run();
 ```
 
 <Note>
-  Each `*Model()` method corresponds to one of the provider interfaces `FalProvider` implements. Attempting to call an unsupported modality (e.g. language model or embedding) will throw `NoSuchModelException` from `aisdk/core` — fal.ai does not offer those modalities.
+  Attempting to use an unsupported modality (e.g. language model or embedding) will throw `NoSuchModelException` from `aisdk/core` — fal.ai does not offer those modalities through this package.
 </Note>
 
 ---
@@ -128,9 +93,9 @@ $speechModel = $provider->speechModel('fal-ai/minimax/speech-02-hd');
 
 `FalProvider` extends `BaseProvider` and fulfils the following contracts:
 
-| Interface | Model method |
-|---|---|
-| `ImageProviderInterface` | `imageModel(string $modelId): FalImageModel` |
-| `SpeechProviderInterface` | `speechModel(string $modelId): FalSpeechModel` |
-| `TranscriptionProviderInterface` | `transcriptionModel(string $modelId): FalTranscriptionModel` |
-| `VideoProviderInterface` | `videoModel(string $modelId): FalVideoModel` |
+| Interface | Protected method | Return type |
+|---|---|---|
+| `ImageProviderInterface` | `imageModel(string $modelId)` | `ImageModelInterface` |
+| `SpeechProviderInterface` | `speechModel(string $modelId)` | `SpeechModelInterface` |
+| `TranscriptionProviderInterface` | `transcriptionModel(string $modelId)` | `TranscriptionModelInterface` |
+| `VideoProviderInterface` | `videoModel(string $modelId)` | `VideoModelInterface` |
