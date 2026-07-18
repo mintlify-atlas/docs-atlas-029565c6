@@ -1,47 +1,118 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with the fal PHP Provider"
+sidebarTitle: "Quickstart"
+description: "Generate your first image, speech audio, transcription, and video with the fal PHP provider in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks through generating one asset for each supported modality — image, speech, transcription, and video — using the `aisdk/fal` provider. By the end you will have working PHP snippets for all four and a clear picture of how the provider fits into the PHP AI SDK's `Generate::*` fluent API.
 
 <Steps>
   <Step title="Install">
-    Describe how to install your product or sign up.
+    Add the package to your project with Composer:
 
     ```bash
-    npm install your-package
+    composer require aisdk/fal
     ```
   </Step>
+
   <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+    Create a provider instance and pass your fal.ai API key:
 
-    ```bash
-    your-cli init
+    ```php
+    use AiSdk\Fal;
+
+    $provider = Fal::create(['apiKey' => getenv('FAL_API_KEY')]);
+    ```
+
+    If `FAL_API_KEY` is already set in your environment, you can omit the argument entirely. Both `Fal::create()` (with no arguments) and `Fal::default()` will read `FAL_API_KEY` automatically:
+
+    ```php
+    use AiSdk\Fal;
+
+    // Both of these read FAL_API_KEY from the environment automatically.
+    $provider = Fal::create();
+    // or simply use the lazy default instance:
+    $provider = Fal::default();
     ```
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
+  <Step title="Generate an image">
+    Pass a fal model route to `Fal::model()` and call `Generate::image()` with a prompt:
+
+    ```php
+    use AiSdk\Fal;
+    use AiSdk\Generate;
+
+    $result = Generate::image()
+        ->model(Fal::model('fal-ai/flux/schnell'))
+        ->prompt('A minimal desk lamp.')
+        ->run();
+
+    echo $result->images[0]->url;
+    // https://cdn.fal.ai/...
     ```
+
+    `$result->images` is an array of `ImageData` objects. Each entry exposes a `url` pointing to the generated image hosted on fal's CDN.
+  </Step>
+
+  <Step title="Generate speech">
+    Synthesize speech from text using a fal speech model. The provider fetches the audio bytes automatically and returns them in `$result->audio->data`:
+
+    ```php
+    use AiSdk\Fal;
+    use AiSdk\Generate;
+
+    $result = Generate::speech()
+        ->model(Fal::model('fal-ai/minimax/speech-02-hd'))
+        ->input('Hello world.')
+        ->run();
+
+    // $result->audio->data contains the raw audio bytes.
+    file_put_contents('output.mp3', $result->audio->data);
+    ```
+  </Step>
+
+  <Step title="Transcribe audio">
+    Transcribe a remote audio file by passing its URL to `audioUrl()`:
+
+    ```php
+    use AiSdk\Fal;
+    use AiSdk\Generate;
+
+    $result = Generate::transcription()
+        ->model(Fal::model('fal-ai/wizper'))
+        ->audioUrl('https://example.com/sample.mp3')
+        ->run();
+
+    echo $result->transcript->text;
+    // "Hello world..."
+    ```
+  </Step>
+
+  <Step title="Generate video (async)">
+    Video generation is submitted to `queue.fal.run` and polled automatically until the job completes. Call `Generate::video()` exactly like the other modalities — the SDK handles queuing and polling behind the scenes:
+
+    ```php
+    use AiSdk\Fal;
+    use AiSdk\Generate;
+
+    $result = Generate::video()
+        ->model(Fal::model('fal-ai/kling-video/v1/standard/text-to-video'))
+        ->prompt('A sunrise over mountains.')
+        ->run();
+
+    echo $result->video->url;
+    // https://cdn.fal.ai/...
+    ```
+
+    The `run()` call blocks until the video is ready or the poll timeout is reached. Once complete, `$result->video->url` contains the URL of the rendered video.
   </Step>
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Video polling behaviour (interval and maximum wait time) is configurable via the `videoPollIntervalMs` and `videoPollTimeoutMs` options. See [Configuration Options](/configuration/options) for details.
 </Tip>
+
+<Note>
+  Language (chat/completions) and embedding modalities are not supported by the fal provider. Attempting to use them will throw a `NoSuchModelException`.
+</Note>

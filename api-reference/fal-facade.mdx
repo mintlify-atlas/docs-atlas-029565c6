@@ -1,0 +1,120 @@
+---
+title: "Fal Facade: Static Entry Point for fal.ai Models"
+sidebarTitle: "Fal"
+description: "The Fal class is the primary static facade for the fal PHP provider. Use Fal::create(), Fal::default(), Fal::model(), and Fal::reset() to manage the provider lifecycle."
+---
+
+`Fal` (class `AiSdk\Fal`) is the top-level static entry point. It manages a singleton `FalProvider` instance so you do not need to construct providers manually across your application.
+
+---
+
+## `Fal::create()`
+
+Creates a new `FalProvider` from the given config array, sets it as the singleton default, and returns it.
+
+```php
+public static function create(array $config = []): FalProvider
+```
+
+<ParamField body="config" type="array" default="[]">
+  Optional associative configuration array. Accepted keys:
+
+  <Expandable title="config keys">
+    <ParamField body="apiKey" type="string">
+      Your fal.ai API key. Falls back to the `FAL_API_KEY` then `FAL_KEY` environment variables if omitted.
+    </ParamField>
+
+    <ParamField body="baseUrl" type="string" default="https://fal.run">
+      API base URL. Trailing slashes are stripped automatically. Falls back to the `FAL_BASE_URL` environment variable if omitted.
+    </ParamField>
+
+    <ParamField body="headers" type="array<string, string>" default="[]">
+      Extra HTTP headers included in every request alongside the authorization header.
+    </ParamField>
+
+    <ParamField body="transcriptionPollTimeoutMs" type="int" default="60000">
+      Millisecond timeout for transcription polling.
+    </ParamField>
+
+    <ParamField body="videoPollIntervalMs" type="int" default="2000">
+      Milliseconds between video status polls.
+    </ParamField>
+
+    <ParamField body="videoPollTimeoutMs" type="int" default="300000">
+      Total millisecond timeout for video generation (5 minutes).
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ResponseField name="return" type="FalProvider">
+  The newly created `FalProvider` instance. This instance is also stored as the singleton returned by future `Fal::default()` calls.
+</ResponseField>
+
+```php
+$provider = Fal::create([
+    'apiKey'  => getenv('FAL_API_KEY'),
+    'baseUrl' => 'https://fal.run',
+]);
+```
+
+---
+
+## `Fal::default()`
+
+Returns the current singleton `FalProvider`, creating one from environment variables if none exists yet.
+
+```php
+public static function default(): FalProvider
+```
+
+If no provider has been created yet (i.e. `Fal::create()` has not been called), the singleton is lazily initialised by calling `Fal::create()` with an empty config array and resolving credentials from the environment.
+
+<ResponseField name="return" type="FalProvider">
+  The current singleton `FalProvider` instance.
+</ResponseField>
+
+```php
+$provider = Fal::default();
+```
+
+---
+
+## `Fal::model()`
+
+Delegates to `Fal::default()->model($modelId)` and returns the appropriate model instance based on usage context.
+
+```php
+public static function model(string $modelId): Model
+```
+
+<ParamField body="modelId" type="string" required>
+  The fal.ai route segment that identifies the model, e.g. `fal-ai/flux/schnell`.
+</ParamField>
+
+<ResponseField name="return" type="Model">
+  A `Model` instance resolved from the singleton `FalProvider`.
+</ResponseField>
+
+```php
+$model = Fal::model('fal-ai/flux/schnell');
+```
+
+<Note>
+  `Fal::model()` is a shorthand for calling `Fal::default()->model()`. If you need explicit typing, call the typed model methods directly on the provider: `image()`, `speech()`, `transcription()`, and `video()`. See [FalProvider](/api-reference/fal-provider) for the full interface.
+</Note>
+
+---
+
+## `Fal::reset()`
+
+Clears the singleton instance. Useful in tests to reset state between test cases.
+
+```php
+public static function reset(): void
+```
+
+After calling `reset()`, the next call to `Fal::default()` or `Fal::model()` will create a fresh provider from the environment.
+
+```php
+Fal::reset(); // singleton is now null
+```

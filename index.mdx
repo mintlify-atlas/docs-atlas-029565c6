@@ -1,20 +1,77 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "fal Provider for PHP AI SDK"
+sidebarTitle: "Home"
+description: "Generate images, speech, transcriptions, and video in PHP using fal.ai models — the official fal provider for the PHP AI SDK."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+The **fal provider** (`aisdk/fal`) brings [fal.ai](https://fal.ai) models into the [PHP AI SDK](https://phpaisdk.com/docs) ecosystem. With a single Composer package you can generate images, synthesize speech, transcribe audio, and produce AI video — all through a consistent, type-safe PHP API aligned with `@ai-sdk/fal`.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Installation" icon="box-archive" href="/installation">
+    Add the package via Composer and set your API key in under a minute.
+  </Card>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Generate your first image, speech clip, or video in a few lines of PHP.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/configuration/overview">
+    Customize the base URL, headers, and poll timeouts to fit your environment.
+  </Card>
+  <Card title="Model Reference" icon="cube" href="/models/image">
+    Explore image, speech, transcription, and video model details and options.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What you can build
+
+<CardGroup cols={2}>
+  <Card title="Image Generation" icon="image" href="/models/image">
+    Generate images from text prompts using models like `fal-ai/flux/schnell`. Control size, aspect ratio, seed, and count.
+  </Card>
+  <Card title="Text-to-Speech" icon="volume-high" href="/models/speech">
+    Synthesize natural speech with models such as `fal-ai/minimax/speech-02-hd`. Returns raw audio bytes ready to stream or save.
+  </Card>
+  <Card title="Audio Transcription" icon="microphone" href="/models/transcription">
+    Transcribe audio files or URLs to text. Supports both remote URLs and data URIs for inline audio.
+  </Card>
+  <Card title="Video Generation" icon="film" href="/models/video">
+    Queue async video generation jobs via `queue.fal.run` with configurable polling intervals and timeouts.
+  </Card>
+</CardGroup>
+
+## Quick look
+
+```php quickstart.php
+use AiSdk\Generate;
+use AiSdk\Fal;
+
+// Configure once — reads FAL_API_KEY from the environment
+Fal::create(['apiKey' => getenv('FAL_API_KEY')]);
+
+// Generate an image
+$result = Generate::image()
+    ->model(Fal::model('fal-ai/flux/schnell'))
+    ->prompt('A minimal desk lamp on a white background.')
+    ->run();
+
+echo $result->images[0]->url;
+```
+
+<Steps>
+  <Step title="Install via Composer">
+    ```bash
+    composer require aisdk/fal
+    ```
+  </Step>
+  <Step title="Set your API key">
+    ```bash
+    export FAL_API_KEY=your_fal_api_key
+    ```
+  </Step>
+  <Step title="Generate your first asset">
+    Call `Generate::image()`, `Generate::speech()`, `Generate::transcription()`, or `Generate::video()` with a fal model ID.
+  </Step>
+</Steps>
+
+<Note>
+  Language and embedding modalities are not implemented for fal in this package and will throw a `NoSuchModelException` if called.
+</Note>

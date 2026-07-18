@@ -1,0 +1,78 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "fal Provider for PHP AI SDK",
+  "projectDescription": "Official fal.ai provider for the PHP AI SDK, supporting image, speech, transcription, and video generation via fal.run and queue.fal.run.",
+  "theme": "luma",
+  "primaryColor": "#6ba8dc",
+  "lightColor": "#0f1017",
+  "darkColor": "#d4d4d6",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              "configuration/authentication",
+              "configuration/options"
+            ]
+          },
+          {
+            "group": "Models",
+            "pages": [
+              "models/image",
+              "models/speech",
+              "models/transcription",
+              "models/video"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "api-reference/fal-facade",
+              "api-reference/fal-provider",
+              "api-reference/fal-options"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Image generation via fal.run (e.g., fal-ai/flux/schnell)",
+    "Text-to-speech generation with audio download",
+    "Audio transcription supporting URL and data-URI inputs",
+    "Async video generation with polling via queue.fal.run",
+    "Singleton Fal facade with create/default/reset lifecycle",
+    "Configurable poll intervals and timeouts for video and transcription",
+    "Custom headers and base URL override support",
+    "Authorization via Key <api-key> header"
+  ],
+  "publicApiSurface": [
+    "Fal::create(array $config = []): FalProvider",
+    "Fal::default(): FalProvider",
+    "Fal::reset(): void",
+    "Fal::model(string $modelId): Model",
+    "FalProvider::image(string $modelId): FalImageModel",
+    "FalProvider::speech(string $modelId): FalSpeechModel",
+    "FalProvider::transcription(string $modelId): FalTranscriptionModel",
+    "FalProvider::video(string $modelId): FalVideoModel",
+    "FalOptions::fromArray(array $config = []): FalOptions",
+    "FalOptions::authHeaders(): array",
+    "FalImageModel::generate(ImageRequest $request): ImageResponse",
+    "FalSpeechModel::generate(SpeechRequest $request): SpeechResponse",
+    "FalTranscriptionModel::transcribe(TranscriptionRequest $request): TranscriptionResponse",
+    "FalVideoModel::generate(VideoRequest $request): VideoJob",
+    "FalVideoModel::poll(VideoJob $job): VideoJob"
+  ]
+}

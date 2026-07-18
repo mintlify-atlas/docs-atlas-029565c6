@@ -1,0 +1,73 @@
+---
+title: "Text-to-Speech with fal.ai Models"
+sidebarTitle: "Speech"
+description: "Use FalSpeechModel to synthesize speech from text via fal.run. The provider downloads the audio bytes automatically and returns them in a SpeechResponse."
+---
+
+`FalSpeechModel` makes two HTTP calls on your behalf: first, a POST to `{baseUrl}/{modelId}` (defaulting to `https://fal.run/{modelId}`) to request speech synthesis and receive an audio URL from fal.ai; then, a GET to that URL to download the raw audio bytes. Both steps are handled automatically inside `run()` — your code receives a fully populated `SpeechResponse` with the audio data already fetched and ready to use.
+
+## Basic Usage
+
+```php
+use AiSdk\Generate;
+use AiSdk\Fal;
+
+$result = Generate::speech()
+    ->model(Fal::model('fal-ai/minimax/speech-02-hd'))
+    ->input('Hello, world!')
+    ->run();
+
+// $result->audio->data contains the raw audio bytes
+file_put_contents('output.mp3', $result->audio->data);
+```
+
+## Request Parameters
+
+The following fields are sent as JSON to the fal.ai endpoint:
+
+| Field | Type | Source | Description |
+|---|---|---|---|
+| `text` | `string` | `$request->input` | The text to synthesize into speech. |
+| `voice` | `string` | `$request->voice` | The voice identifier to use for synthesis. |
+
+Additional fields from `$request->providerOptionsFor('fal')` are merged into the body, allowing you to pass any model-specific parameters supported by the fal.ai endpoint.
+
+## Response
+
+`generate()` returns a `SpeechResponse` with an `audio` property of type `AudioData`:
+
+- **`data`** (`string`) — the raw audio bytes, downloaded directly from the URL returned by fal.ai.
+- **`mimeType`** (`string`) — taken from `audio.content_type` in the fal.ai response; defaults to `audio/mpeg` when the API omits it.
+
+<Note>
+A `RuntimeException` is thrown if fal.ai does not return a valid audio URL in the synthesis response. This can occur if the model rejects the input text or if the request payload is malformed.
+</Note>
+
+## Saving Audio
+
+The `audio->data` property contains the raw bytes of the audio file and can be written directly to disk or streamed to the client:
+
+```php
+$result = Generate::speech()
+    ->model(Fal::model('fal-ai/minimax/speech-02-hd'))
+    ->input('The quick brown fox jumps over the lazy dog.')
+    ->run();
+
+// Write raw bytes to a file
+file_put_contents('output.mp3', $result->audio->data);
+
+// Or inspect the MIME type before saving
+echo $result->audio->mimeType; // audio/mpeg
+```
+
+## Provider Options
+
+Pass model-specific parameters using `providerOptions()`:
+
+```php
+$result = Generate::speech()
+    ->model(Fal::model('fal-ai/minimax/speech-02-hd'))
+    ->input('Hello, world!')
+    ->providerOptions('fal', ['speed' => 1.2])
+    ->run();
+```

@@ -1,0 +1,71 @@
+---
+title: "Audio Transcription with fal.ai Models"
+sidebarTitle: "Transcription"
+description: "Use FalTranscriptionModel to transcribe audio files to text via fal.run. Supports both remote audio URLs and inline data URIs."
+---
+
+`FalTranscriptionModel` sends audio to `{baseUrl}/{modelId}` (defaulting to `https://fal.run/{modelId}`) as either a remote URL or a base64-encoded data URI, and returns a `TranscriptionResponse` containing the transcript text. The provider inspects the audio source automatically — if the source is a URL it is forwarded directly; if it is inline data it is encoded as a data URI — so both input types use the same `audio_url` field in the request body.
+
+## Transcribe from URL
+
+```php
+use AiSdk\Generate;
+use AiSdk\Fal;
+
+$result = Generate::transcription()
+    ->model(Fal::model('fal-ai/wizper'))
+    ->audioUrl('https://example.com/sample.mp3')
+    ->run();
+
+echo $result->transcript->text;
+```
+
+## Transcribe from a Data URI
+
+When the audio source is inline base64 data (a data URI), the SDK encodes it appropriately and sends it as the same `audio_url` field. No change is required in the way you call `run()` — the provider handles the difference transparently:
+
+```php
+$result = Generate::transcription()
+    ->model(Fal::model('fal-ai/wizper'))
+    ->audioData($rawAudioBytes, 'audio/mp3')
+    ->run();
+
+echo $result->transcript->text;
+```
+
+## Request Parameters
+
+The following fields are sent as JSON to the fal.ai endpoint:
+
+| Field | Type | Description |
+|---|---|---|
+| `audio_url` | `string` | The remote URL **or** the base64 data URI of the audio to transcribe. |
+
+Additional fields from `$request->providerOptionsFor('fal')` are merged into the body, allowing you to pass model-specific parameters such as language hints or timestamps settings.
+
+```php
+$result = Generate::transcription()
+    ->model(Fal::model('fal-ai/wizper'))
+    ->audioUrl('https://example.com/sample.mp3')
+    ->providerOptions('fal', ['language' => 'en', 'task' => 'transcribe'])
+    ->run();
+```
+
+## Response
+
+`transcribe()` returns a `TranscriptionResponse` with a `transcript` property of type `TranscriptData`:
+
+- **`text`** (`string`) — the full transcript text, taken from the `text` field of the fal.ai response body.
+
+```php
+$result = Generate::transcription()
+    ->model(Fal::model('fal-ai/wizper'))
+    ->audioUrl('https://example.com/sample.mp3')
+    ->run();
+
+echo $result->transcript->text;
+```
+
+<Note>
+The `transcriptionPollTimeoutMs` option in `FalOptions` controls how long the provider will wait for a transcription result before timing out. The default is `60,000` ms (60 seconds). See [Configuration Options](/configuration/options) to learn how to adjust this value.
+</Note>

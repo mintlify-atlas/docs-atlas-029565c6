@@ -1,0 +1,61 @@
+---
+title: "fal Provider for PHP AI SDK: Overview and Capabilities"
+sidebarTitle: "Introduction"
+description: "aisdk/fal is the official fal.ai provider for the PHP AI SDK, adding image, speech, transcription, and video generation to PHP apps."
+---
+
+`aisdk/fal` is the official [fal.ai](https://fal.ai) provider for the PHP AI SDK. It wires fal.ai's hosted model infrastructure directly into the `Generate::*` fluent API, so you can produce images, synthesize speech, transcribe audio, and render video from PHP using the same unified interface as every other PHP AI SDK provider.
+
+The package is distributed as a Composer package (`aisdk/fal`) and requires no separate HTTP configuration — authentication, endpoint routing, and response parsing are all handled for you. It is aligned feature-for-feature with the JavaScript `@ai-sdk/fal` reference implementation.
+
+## Supported Modalities
+
+| Modality | Description | Endpoint |
+|---|---|---|
+| **Image** | Text-to-image generation | `fal.run` (synchronous) |
+| **Speech** | Text-to-speech synthesis | `fal.run` (synchronous) |
+| **Transcription** | Audio-to-text transcription | `fal.run` (synchronous) |
+| **Video** | Text-to-video and image-to-video generation | `queue.fal.run` (async, polled) |
+
+<Note>
+  Language (chat/completions) and embedding modalities are **not** implemented for fal in this package. Attempting to use them will throw a `NoSuchModelException`.
+</Note>
+
+## Model IDs
+
+Model IDs follow fal's route-segment convention — they are the path portion of the fal API URL for that model. For example:
+
+- `fal-ai/flux/schnell` — fast text-to-image
+- `fal-ai/minimax/speech-02-hd` — high-definition speech synthesis
+- `fal-ai/wizper` — speech transcription
+- `fal-ai/kling-video/v1/standard/text-to-video` — text-to-video generation
+
+Pass any valid fal model route to `Fal::model()` and the provider will construct the correct request URL automatically.
+
+## Endpoints
+
+The package uses two fal.ai endpoints depending on the modality:
+
+- **`fal.run`** — used for image, speech, and transcription requests. Responses are returned synchronously in a single HTTP round-trip.
+- **`queue.fal.run`** — used for video generation. Jobs are submitted to the fal queue and polled automatically until a result is available (or the configured timeout is reached). You receive the final `$result->video->url` value once the job completes.
+
+## What Is Not Supported
+
+Language (LLM chat) and embedding modalities are not available through the fal.ai platform in this package. Calling `Fal::model()` in a language or embedding context will throw `NoSuchModelException`.
+
+## Get Started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="box" href="/installation">
+    Add `aisdk/fal` to your project with Composer and set up your API key.
+  </Card>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Generate your first image, speech, transcription, and video in minutes.
+  </Card>
+  <Card title="Configuration Overview" icon="sliders" href="/configuration/options">
+    Explore all configuration options including base URL overrides and poll timeouts.
+  </Card>
+  <Card title="Image Models" icon="image" href="/models/image">
+    Browse supported fal image models and generation parameters.
+  </Card>
+</CardGroup>
